@@ -1,0 +1,7 @@
+# Normalise line endings in the repo; keep what each OS's shell needs on checkout.
+* text=auto
+*.sh text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.jsonl text eol=lf
+**/vendor/*.js -diff

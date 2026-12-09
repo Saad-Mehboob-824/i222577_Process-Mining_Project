@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROCESS MINER / V1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="mast">
+  <div class="mast-title">
+    <h1>PROCESS<br>MINER<span class="reg">®</span></h1>
+  </div>
+  <dl class="mast-meta">
+    <div><dt>UNIT</dt><dd>PHASE 2 / V1</dd></div>
+    <div><dt>INPUT</dt><dd id="metaInput">NO LOG</dd></div>
+    <div><dt>SPAN</dt><dd id="metaSpan">—</dd></div>
+    <div><dt>STATUS</dt><dd><output id="status" class="status">IDLE</output></dd></div>
+  </dl>
+  <div class="stripe" aria-hidden="true"></div>
+</header>
+
+<main>
+  <!-- 01 SOURCE -->
+  <section class="step" id="s1">
+    <div class="step-no">01</div>
+    <div class="step-body">
+      <h2>[ SOURCE ]</h2>
+      <p class="note">Phase 1 log days. Today's file is a snapshot: load again to pull in new events.</p>
+      <div id="days" class="chips"></div>
+      <button id="btnLoad" class="btn">LOAD &gt;&gt;&gt;</button>
+    </div>
+  </section>
+
+  <!-- 02 APPLICATION + 03 WEBSITE -->
+  <section class="step locked" id="s2">
+    <div class="step-no">02</div>
+    <div class="step-body">
+      <h2>[ APPLICATION ]</h2>
+      <div class="pickers">
+        <label class="field big">
+          <span>WHICH APPLICATION</span>
+          <select id="app"></select>
+        </label>
+        <label class="field big" id="siteField" hidden>
+          <span>WHICH WEBSITE</span>
+          <select id="site"></select>
+        </label>
+      </div>
+      <p class="note" id="appNote"></p>
+    </div>
+  </section>
+
+  <!-- 04 CASES -->
+  <section class="step locked" id="s3">
+    <div class="step-no">03</div>
+    <div class="step-body">
+      <h2>[ TRACES ]</h2>
+      <div class="seg" id="level" title="Event abstraction: how detailed the steps are">
+        <button data-l="low">LOW LEVEL · EVERY CLICK</button>
+        <button data-l="high" class="on">HIGH LEVEL · PAGES / MODULES</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="verdict" id="verdict"></div>
+
+      <details class="tune" id="tune">
+        <summary>TUNE THE CASE NOTION ///</summary>
+        <div class="grid-fields">
+          <label class="field"><span>ONE CASE IS</span><select id="notion"></select></label>
+          <label class="field" id="regexField" hidden><span>ID REGEX (ONE GROUP)</span><input id="regex" spellcheck="false"></label>
+          <label class="field"><span>STEP LABELS</span><select id="labels"></select></label>
+          <label class="field"><span>GAP / PAUSE (MIN)</span><input id="gap" type="number" min="1" step="1" value="10"></label>
+          <label class="field"><span>MIN STEPS / CASE</span><input id="minEvents" type="number" min="1" value="2"></label>
+          <label class="field"><span>+ OTHER APPS WITHIN (S)</span><input id="context" type="number" min="0" step="5" value="0"></label>
+          <label class="check"><input type="checkbox" id="dropGeneric" checked><span>DROP CLICKS ON PLAIN CONTENT</span></label>
+          <label class="check"><input type="checkbox" id="merge" checked><span>MERGE REPEATED STEPS</span></label>
+        </div>
+        <p class="note" id="notionHint"></p>
+      </details>
+
+      <nav class="tabs" data-for="t3">
+        <button data-tab="cases" class="on">CASES</button>
+        <button data-tab="variants">VARIANTS</button>
+        <button data-tab="map">PROCESS MAP</button>
+      </nav>
+      <div class="tabpanes" id="t3">
+        <div data-pane="cases" class="on split">
+          <div class="scroll"><table id="casesTbl"></table></div>
+          <div class="scroll"><div id="caseHead" class="note">← CLICK A CASE TO SEE ITS EVENTS</div><table id="eventsTbl"></table></div>
+        </div>
+        <div data-pane="variants"><div class="scroll tall"><table id="variantsTbl"></table></div></div>
+        <div data-pane="map">
+          <div class="graphbar"><label class="field inline"><span>HIDE EDGES BELOW</span><input id="minEdge" type="number" min="1" value="1"></label><span class="zoom"><button data-z="-1">−</button><button data-z="1">+</button><button data-z="0">FIT</button></span></div>
+          <div class="graph" id="dfg"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 DISCOVERY -->
+  <section class="step locked" id="s4">
+    <div class="step-no">04</div>
+    <div class="step-body">
+      <h2>[ DISCOVERY ]</h2>
+      <div class="seg" id="algo">
+        <button data-a="alpha">ALPHA</button>
+        <button data-a="alpha_plus">ALPHA+</button>
+        <button data-a="inductive" class="on">INDUCTIVE</button>
+      </div>
+      <div class="grid-fields">
+        <label class="field" id="imField"><span>INDUCTIVE VARIANT</span><select id="imVariant">
+          <option value="auto" selected>AUTO (IM, OR IMf FOR BIG LOGS)</option>
+          <option value="IM">IM — EXACT, PERFECT FITNESS (SLOW ON BIG LOGS)</option>
+          <option value="IMf">IMf — FILTERS RARE BEHAVIOUR (NOISE SLIDER, 0 → 0.2)</option>
+          <option value="IMd">IMd — ON DIRECTLY-FOLLOWS GRAPH (INSTANT, LOOSE)</option></select></label>
+        <label class="field" id="noiseField"><span>NOISE (IMf) <output id="noiseOut">0.00</output></span><input id="noise" type="range" min="0" max="0.5" step="0.05" value="0"></label>
+        <label class="field"><span>LEARN FROM TOP VARIANTS COVERING <output id="covOut">100</output>%</span><input id="coverage" type="range" min="10" max="100" step="5" value="100"></label>
+        <div class="field"><span>LEFT OUT (NORMATIVE MODEL)</span><output id="excluded" class="mono">NONE · TICK CASES IN THE CASES TABLE</output></div>
+      </div>
+      <button id="btnDiscover" class="btn">DISCOVER &gt;&gt;&gt;</button>
+      <div class="stats small" id="modelStats"></div>
+      <nav class="tabs" data-for="t4">
+        <button data-tab="net" class="on">PETRI NET</button>
+        <button data-tab="tree">PROCESS TREE</button>
+      </nav>
+      <div class="tabpanes" id="t4">
+        <div data-pane="net" class="on">
+          <div class="graphbar"><span class="note" id="modelNote"></span><span class="zoom"><button data-z="-1">−</button><button data-z="1">+</button><button data-z="0">FIT</button></span></div>
+          <div class="graph" id="net"></div>
+        </div>
+        <div data-pane="tree">
+          <div class="graphbar"><span class="note" id="treeNote">PROCESS TREE · INDUCTIVE MINER</span><span class="zoom"><button data-z="-1">−</button><button data-z="1">+</button><button data-z="0">FIT</button></span></div>
+          <div class="treelegend" id="treeLegend"></div>
+          <div class="graph" id="tree"></div>
+          <details class="tune treetext"><summary>TREE AS TEXT (PM4PY NOTATION) ///</summary><pre id="treeText"></pre></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 CONFORMANCE -->
+  <section class="step locked" id="s5">
+    <div class="step-no">05</div>
+    <div class="step-body">
+      <h2>[ CONFORMANCE ]</h2>
+      <div class="seg" id="conf">
+        <button data-m="tbr">TOKEN-BASED REPLAY</button>
+        <button data-m="footprint">CAUSAL FOOTPRINT</button>
+        <button data-m="align">ALIGNMENTS</button>
+        <button data-m="quality">QUALITY ×4</button>
+      </div>
+      <ol class="how" id="how" hidden></ol>
+      <div class="stats small" id="confStats"></div>
+      <div id="flagged" class="flagged"></div>
+
+      <div id="fpBox" hidden>
+        <h3>/// FOOTPRINT MATRICES <small id="fpFormula"></small></h3>
+        <div class="split fp">
+          <div class="scroll"><div class="mhead">LOG FOOTPRINT</div><table id="fpLog" class="matrix"></table></div>
+          <div class="scroll"><div class="mhead">MODEL FOOTPRINT · <span class="redtxt">RED = DIFFERENT FROM LOG</span></div><table id="fpModel" class="matrix"></table></div>
+        </div>
+        <div class="scroll short"><table id="fpLegend"></table></div>
+      </div>
+
+      <div id="varBox" hidden>
+        <h3>/// VARIANTS · <span class="redtxt">CLICK ONE TO WALK THROUGH IT STEP BY STEP</span></h3>
+        <div class="split">
+          <div class="scroll"><table id="confTbl"></table></div>
+          <div class="scroll"><table id="movesTbl"></table></div>
+        </div>
+      </div>
+
+      <div id="walk" class="walk" hidden>
+        <div class="walk-head">
+          <h3 id="walkTitle">WALKTHROUGH</h3>
+          <div class="player">
+            <button data-p="first" title="First step">|◀</button><button data-p="prev" title="Previous step">◀</button>
+            <output id="walkPos">0 / 0</output>
+            <button data-p="next" title="Next step">▶</button><button data-p="last" title="Last step">▶|</button>
+            <button data-p="play" id="playBtn" title="Play">PLAY</button>
+          </div>
+        </div>
+        <div class="walk-now" id="walkNow"></div>
+        <div class="counters" id="walkCounters"></div>
+        <div class="split">
+          <div class="scroll"><table id="walkTbl"></table></div>
+          <div class="walk-graph">
+            <div class="graphbar"><span class="note" id="walkLegend"></span><span class="zoom"><button data-z="-1">−</button><button data-z="1">+</button><button data-z="0">FIT</button></span></div>
+            <div class="graph" id="walkNet"></div>
+          </div>
+        </div>
+        <div class="formula" id="walkFormula"></div>
+      </div>
+
+      <div class="graphbar"><span class="note" id="confNetNote">MODEL</span><span class="zoom"><button data-z="-1">−</button><button data-z="1">+</button><button data-z="0">FIT</button></span></div>
+      <div class="graph" id="confNet"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>LOCALHOST ONLY · NO DATA LEAVES THIS PC</span><span>ALPHA · ALPHA+ · INDUCTIVE · TBR · ALIGNMENTS</span><span>© GROUP PROJECT</span>
+</footer>
+
+<div id="toast" class="toast" hidden></div>
+<script src="vendor/viz-standalone.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Recorded activity logs: personal data (window titles, URLs, file names).
+# The folder is kept; share logs on purpose, not by accident.
+Phase1/logs/*
+!Phase1/logs/.gitkeep
+Phase1/logs added/
+Phase1/exports/
+*.xes
+*.csv
+
+# Logger runtime files
+*.log
+*.pid
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local settings and secrets
+.env
+.claude/
