@@ -183,4 +183,3 @@ PM_LOGS=/path/to/logs sh Phase2/run.sh
 Recorded logs contain window titles and URLs, which can include email subjects, file names and search terms. `Phase1/logs/` is therefore **git-ignored**. Review logs before sharing them, and pause the logger before doing anything private.
 
 More detail: [Phase1/README.md](Phase1/README.md) (event schema, labels, exclusions) and [Phase2/README.md](Phase2/README.md) (case notions, algorithms, walkthrough maths).
-# i222577_Process-Mining_Project
